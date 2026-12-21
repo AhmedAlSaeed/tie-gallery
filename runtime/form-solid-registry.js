@@ -1,1 +1,1 @@
-export{t as tieRegistry}from"./assets/registry-TqzoEdnp.js";
+export{t as tieRegistry}from"./assets/registry-C0n9Vns_.js";

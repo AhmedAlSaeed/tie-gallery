@@ -1,0 +1,1 @@
+import{Tt as e}from"./internal-uOh7khmq.js";import{c as t,l as n,n as r,r as i,u as a}from"./create-form-CxmxnZbS.js";var o=new Map,s=e=>({...i,inactive:[e]});function c(n,i={}){let c=e(n[`~definition`],i.mode),l=r(n,i.loaded??o,c);if(c===void 0)return l.guards;let u=a(l.plan).map(e=>s(e));return t([l.guards,...u])}function l(e,t,r={}){return n(t,c(e,r))}export{l as t};

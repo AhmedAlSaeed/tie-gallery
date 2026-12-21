@@ -1,1 +1,0 @@
-var e=class extends TypeError{code=`registry-missing-types`;fields;constructor(e){super(`tieRegistry: this registry has no field types ${e.map(e=>`'${e}'`).join(`, `)} that the definition uses`),this.name=`RegistryTypesError`,this.fields=e}};export{e as t};

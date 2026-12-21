@@ -1,0 +1,1 @@
+import{t as e}from"./utils-BbNuOAQ7.js";function t(t,n){let r=n=>{t.setValue(e(n.currentTarget.value))};return{...t.control,value:e(t.value??``),...n===`change`?{onChange:r}:{onInput:r},onBlur:()=>t.markTouched()}}export{t};

@@ -1,0 +1,1 @@
+import{c as e,v as t}from"./web.dev-DTVXqCu_.js";import{n,u as r}from"./solid.dev-CymN4vHB.js";import{n as i}from"./define-field-2eH_cSYl.js";var a=t(`<div class=srv-form>`),o=i(t=>(()=>{var i=a();return e(i,r(n,{get each(){return t.items},children:e=>e.node})),i})());export{o as default};

@@ -1,0 +1,1 @@
+var e=new WeakMap,t=new WeakSet;function n(t,n){return e.set(t,n),t}function r(t){return t===void 0?void 0:e.get(t)}function i(e){return t.add(e),e}function a(e){return t.has(e)}export{n as i,i as n,r,a as t};

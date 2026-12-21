@@ -1,0 +1,1 @@
+import{t as e}from"./define-field-Cc9SGKFl.js";import{n as t}from"./field-CKut2arS.js";var n=e({wrappers:{field:t,inline:t,none:void 0}});export{n as t};

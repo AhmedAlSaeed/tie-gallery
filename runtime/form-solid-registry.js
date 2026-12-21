@@ -1,0 +1,1 @@
+export{t as tieRegistry}from"./assets/registry-wC_Wlf2i.js";

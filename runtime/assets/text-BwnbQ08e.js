@@ -1,0 +1,1 @@
+import{a as e}from"./utils-Bc64K9dy.js";function t(e,t){return Object.freeze(t===void 0?{$msg:e}:{$msg:e,data:t})}function n(t){return e(t)&&typeof t.$msg==`string`}export{t as n,n as t};

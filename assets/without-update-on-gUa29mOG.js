@@ -1,0 +1,1 @@
+function e(e){return{get value(){return e.value},get setValue(){return e.setValue},get markTouched(){return e.markTouched},get props(){return e.props},get schema(){return e.schema},get state(){return e.state},get control(){return e.control},get ids(){return e.ids},get setDraftIssue(){return e.setDraftIssue},get resetCount(){return e.resetCount},get updateOn(){}}}export{e as t};

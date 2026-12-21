@@ -1,0 +1,1 @@
+var e="import type { DateChoice, TimeChoice } from './data';\n\nexport const bookingCode = (date: DateChoice, time: TimeChoice, party: number): string =>\n  `MV-${date.day}${time.label.replace(':', '')}-${String(party).padStart(2, '0')}`;\n";export{e as default};

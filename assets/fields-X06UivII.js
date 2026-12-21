@@ -1,0 +1,186 @@
+var e=`/** @jsxImportSource @solidjs/web */
+import { For, Match, Show, Switch } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import {
+  createPrimitive,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  FieldWrapper,
+  type TieWrapperProps,
+} from '@tiekit/form-solid';
+import { choice, number } from '@tiekit/form/primitives';
+import { createFieldFactory, type FieldOf } from '@tiekit/form-solid/define-field';
+import type { KitFieldProps } from '@tiekit/form/adapter';
+import { dateOf, seatOf, timeOf } from './data';
+
+const labelOf = (f: {
+  readonly path: string;
+  readonly props: { readonly label?: string };
+}): string => (typeof f.props.label === 'string' ? f.props.label : f.path);
+
+function ReservationFrame(props: TieWrapperProps): JSX.Element {
+  return (
+    <FieldWrapper f={props.f} mode={props.mode} sink={props.sink} class="rsv-field">
+      <FieldLabel
+        render={(view) => (
+          <>
+            {labelOf(view.f)}
+            <Show when={view.f.path === 'notes'}>
+              <span>optional</span>
+            </Show>
+          </>
+        )}
+      />
+      <FieldControl>{props.children}</FieldControl>
+      <FieldError class="rsv-error" render={(view) => view.errors[0]} />
+    </FieldWrapper>
+  );
+}
+
+function ReservationFieldset(props: TieWrapperProps): JSX.Element {
+  const className = (): string =>
+    props.f.path === 'seating' ? 'rsv-fieldset rsv-seating' : 'rsv-fieldset';
+  return (
+    <FieldWrapper f={props.f} mode={props.mode} sink={props.sink}>
+      <fieldset class={className()} aria-describedby={props.f.control['aria-describedby']}>
+        <FieldLabel as="legend" />
+        <FieldControl>{props.children}</FieldControl>
+        <FieldError class="rsv-error" render={(view) => view.errors[0]} />
+      </fieldset>
+    </FieldWrapper>
+  );
+}
+
+const reservationField = createFieldFactory({
+  wrappers: { field: ReservationFrame, inline: ReservationFieldset },
+});
+
+export const ReservationText = reservationField((f: FieldOf<string, KitFieldProps<'text'>>) => (
+  <input
+    {...f.control}
+    type={f.props.inputType ?? 'text'}
+    autocomplete={f.path === 'email' ? 'email' : 'name'}
+    placeholder={f.props.placeholder}
+    value={f.value ?? ''}
+    onInput={(event) => f.setValue(event.currentTarget.value)}
+    onBlur={() => f.markTouched()}
+  />
+));
+
+export const ReservationTextarea = reservationField(
+  (f: FieldOf<string, KitFieldProps<'textarea'>>) => (
+    <textarea
+      {...f.control}
+      rows={f.props.rows}
+      placeholder={f.props.placeholder}
+      value={f.value ?? ''}
+      onInput={(event) => f.setValue(event.currentTarget.value)}
+      onBlur={() => f.markTouched()}
+    />
+  ),
+);
+
+export const ReservationParty = reservationField((f: FieldOf<number, KitFieldProps<'number'>>) => {
+  const amount = createPrimitive(number, f);
+  return (
+    <div
+      class="rsv-stepper"
+      role="group"
+      aria-labelledby={f.ids.label}
+      aria-describedby={f.control['aria-describedby']}
+      aria-invalid={f.control['aria-invalid']}
+    >
+      <button {...amount.decrementProps()} tabindex={0} aria-label="One fewer guest">
+        −
+      </button>
+      <output id={f.control.id} aria-live="polite">
+        {amount.value()}
+      </output>
+      <button {...amount.incrementProps()} tabindex={0} aria-label="One more guest">
+        +
+      </button>
+    </div>
+  );
+});
+
+const activeClass = (base: string, on: boolean): string => (on ? \`\${base} is-active\` : base);
+
+export const ReservationRadio = reservationField(
+  (f: FieldOf<string, KitFieldProps<'radio'>>) => {
+    const field = createPrimitive(choice, f);
+    return (
+      <Switch>
+        <Match when={f.path === 'date'}>
+          <div class="rsv-dates">
+            <For each={f.props.options ?? []}>
+              {(option) => {
+                const item = dateOf(option.value);
+                return (
+                  <label class={activeClass('rsv-date', f.value === option.value)}>
+                    <input
+                      {...field.itemProps(option.value)}
+                      type="radio"
+                      name={f.control.name}
+                      value={option.value}
+                      checked={f.value === option.value}
+                      aria-invalid={f.control['aria-invalid']}
+                      onBlur={() => f.markTouched()}
+                    />
+                    <span>{option.label}</span>
+                    <strong>{item.day}</strong>
+                    <small>{item.month}</small>
+                  </label>
+                );
+              }}
+            </For>
+          </div>
+        </Match>
+        <Match when={f.path === 'time'}>
+          <div class="rsv-times">
+            <For each={f.props.options ?? []}>
+              {(option) => (
+                <label class={activeClass('rsv-time', f.value === option.value)}>
+                  <input
+                    {...field.itemProps(option.value)}
+                    type="radio"
+                    name={f.control.name}
+                    value={option.value}
+                    checked={f.value === option.value}
+                    aria-invalid={f.control['aria-invalid']}
+                    onBlur={() => f.markTouched()}
+                  />
+                  <strong>{option.label}</strong>
+                  <small>{timeOf(option.value).note}</small>
+                </label>
+              )}
+            </For>
+          </div>
+        </Match>
+        <Match when={f.path === 'seating'}>
+          <div class="rsv-seats">
+            <For each={f.props.options ?? []}>
+              {(option) => (
+                <label class={activeClass('rsv-seat', f.value === option.value)}>
+                  <input
+                    {...field.itemProps(option.value)}
+                    type="radio"
+                    name={f.control.name}
+                    value={option.value}
+                    checked={f.value === option.value}
+                    aria-invalid={f.control['aria-invalid']}
+                    onBlur={() => f.markTouched()}
+                  />
+                  <strong>{option.label}</strong>
+                  <small>{seatOf(option.value).note}</small>
+                </label>
+              )}
+            </For>
+          </div>
+        </Match>
+      </Switch>
+    );
+  },
+  { wrapper: 'inline' },
+);
+`;export{e as default};

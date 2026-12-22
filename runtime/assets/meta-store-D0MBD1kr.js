@@ -1,0 +1,1 @@
+import{t as e}from"./utils-Bc64K9dy.js";var t=Symbol.for(`tie.field-meta`),n=e(globalThis),r=e(n[t]??new WeakMap);n[t]=r;var i=new WeakMap;function a(e,t){return r.set(e,t),e}function o(e){return r.get(e)}var s=new WeakMap,c=e=>s.get(e);function l(e,t){i.set(e,t)}function u(e){return i.get(e)}export{u as a,a as i,o as n,c as r,l as t};

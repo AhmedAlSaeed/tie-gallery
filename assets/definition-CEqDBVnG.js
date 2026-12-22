@@ -19,5 +19,7 @@ export const robotBase = tie
     { key: 'inputA', type: 'toggle', props: { label: 'Input A' } },
     { key: 'inputB', type: 'toggle', props: { label: 'Input B' } },
   ])
-  .defaults({ inputA: false, inputB: false });
+  .defaults({ inputA: false, inputB: false })
+  .field('inputA', { type: 'toggle', on: { toggle: 'flip' } })
+  .field('inputB', { type: 'toggle', on: { toggle: 'flip' } });
 `;export{e as default};

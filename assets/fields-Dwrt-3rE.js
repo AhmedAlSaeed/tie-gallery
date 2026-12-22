@@ -28,8 +28,14 @@ export const RobotGateFrame = defineField((f: WrapOf) => {
   );
 });
 
+type RobotFrameEvents = { readonly onToggle?: () => void };
+
 export const RobotSwitchFrame = defineField((f: WrapOf) => {
   const on = (): boolean => f.field.value === true;
+  const toggle = (): void => {
+    const raise = f.field.props['onToggle'];
+    if (typeof raise === 'function') raise();
+  };
   return (
     <FieldWrapper
       class={\`rbt-switch\${on() ? ' is-on' : ''}\`}
@@ -38,8 +44,7 @@ export const RobotSwitchFrame = defineField((f: WrapOf) => {
         if (!(target instanceof HTMLElement)) return;
         if (target.closest('[data-slot="field-label"]') !== null) return;
         if (target.closest('input') !== null) return;
-        f.field.setValue(!on());
-        f.field.markTouched();
+        toggle();
       }}
     >
       <FieldLabel
@@ -90,7 +95,7 @@ export const RobotGate = defineField((f: FieldOf<string, KitFieldProps<'select'>
 ));
 
 export const RobotSwitch = defineField(
-  (f: FieldOf<boolean, KitFieldProps<'toggle'>>) => (
+  (f: FieldOf<boolean, KitFieldProps<'toggle'> & RobotFrameEvents>) => (
     <>
       <input
         {...f.control}

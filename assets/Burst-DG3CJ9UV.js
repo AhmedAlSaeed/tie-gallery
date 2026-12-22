@@ -1,18 +1,19 @@
 var e=`/** @jsxImportSource @solidjs/web */
 import { createTieForm, injectForm } from '@tiekit/form-solid';
-import { tie, TieForm } from './Burst/registry';
+import { tie, TieForm, players } from './Burst/registry';
 import styles from './Burst.css?inline';
 import { createSignal, onCleanup, For, Show } from 'solid-js';
 import * as z from 'zod';
+import { bindRulesJson } from '@tiekit/form/rules-json';
+import { rulesJson } from './Burst/rules';
 const rounds = [
   { q: '3 × 4', a: '12' },
   { q: '48 ÷ 8', a: '6' },
   { q: '2⁴', a: '16' },
   { q: '64 ÷ 8', a: '8' },
 ];
-const players = ['Ace', 'Spark', 'Comet', 'Pebble'].map((value) => ({ value, label: value }));
 type Phase = 'ready' | 'play' | 'review';
-const definition = tie
+const authored = tie
   .schema(
     z.object({
       player: z.string(),
@@ -44,16 +45,6 @@ const definition = tie
     { key: 'streak', type: 'number', hidden: true },
   ])
   .defaults({ player: 'Ace', answer: '', answers: [], score: 0, streak: 0 })
-  .field('player', {
-    type: 'combobox',
-    on: {
-      search: (query, { setProp }) =>
-        setProp(
-          'options',
-          players.filter((p) => p.value.toLowerCase().includes(query.toLowerCase())),
-        ),
-    },
-  })
   .states(({ value: { answers }, computed }) => {
     const result = () => {
       let streak = 0,
@@ -70,6 +61,7 @@ const definition = tie
     };
   })
   .build();
+const definition = bindRulesJson(authored, JSON.parse(rulesJson));
 export default function Burst() {
   const [phase, setPhase] = createSignal<Phase>('ready');
   const [seconds, time] = createSignal(0);

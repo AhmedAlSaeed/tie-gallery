@@ -1,10 +1,9 @@
 var e=`/** @jsxImportSource @solidjs/web */
 import { createTieForm, injectForm } from '@tiekit/form-solid';
-import { tie, TieForm } from './Mascot/registry';
+import { tie, TieForm, coats } from './Mascot/registry';
 import styles from './Mascot.css?inline';
 import { createSignal } from 'solid-js';
 import * as z from 'zod';
-const coats = ['Lilac', 'Mint', 'Gold'].map((value) => ({ value, label: value }));
 const definition = tie
   .schema(z.object({ name: z.string(), tone: z.string(), size: z.number(), tilt: z.number() }))
   .modes({ skill: ['casual', 'pro'] })
@@ -29,13 +28,7 @@ const definition = tie
   .defaults({ name: 'Pip', tone: 'Mint', size: 5, tilt: 12 })
   .field('tone', {
     type: 'combobox',
-    on: {
-      search: (query, { setProp }) =>
-        setProp(
-          'options',
-          coats.filter((c) => c.value.toLowerCase().includes(query.toLowerCase())),
-        ),
-    },
+    on: { search: 'searchCoats' },
   })
   .build();
 export default function Mascot() {

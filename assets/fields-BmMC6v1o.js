@@ -10,22 +10,26 @@ import {
 } from '@tiekit/form-solid';
 import { defineField, type FieldOf } from '@tiekit/form-solid/define-field';
 import type { KitFieldProps } from '@tiekit/form/adapter';
-import { LOGIN_NOTICE, FORGOT_NOTICE } from './data';
+import { LOGIN_NOTICE } from './data';
 import { CheckIcon, EmailIcon, EyeIcon, EyeOffIcon, LockIcon } from './art';
+
+type LoginTextProps = KitFieldProps<'text'>;
+
+type LoginFrameEvents = { readonly onForgot?: () => void };
 
 export const LoginFrame = defineField((f: WrapOf) => {
   const notice = inject(LOGIN_NOTICE);
+  const forgot = (): void => {
+    const raise = f.field.props['onForgot'];
+    if (typeof raise === 'function') raise();
+  };
   const password = (): boolean => f.field.props['inputType'] === 'password';
   return (
     <FieldWrapper class="lgn-field">
       <Show when={password()} fallback={<FieldLabel />}>
         <div class="lgn-label-row">
           <FieldLabel />
-          <button
-            type="button"
-            class="lgn-forgot"
-            onClick={() => notice().setNotice(FORGOT_NOTICE)}
-          >
+          <button type="button" class="lgn-forgot" onClick={forgot}>
             Forgot password?
           </button>
         </div>
@@ -61,7 +65,7 @@ export const LoginRememberFrame = defineField((_f: WrapOf) => {
   );
 });
 
-export const LoginText = defineField((f: FieldOf<string, KitFieldProps<'text'>>) => {
+export const LoginText = defineField((f: FieldOf<string, LoginTextProps & LoginFrameEvents>) => {
   const [show, setShow] = createSignal(false);
   const password = (): boolean => f.props.inputType === 'password';
   return (

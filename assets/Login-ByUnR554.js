@@ -44,6 +44,7 @@ const loginSchema = z.object({
 export const login = loginTie
   .schema(loginSchema)
   .defaults({ remember: true })
+  .field('password', { type: 'text', on: { forgot: 'showResetNotice' } })
   .build({
     signIn: (value) => {
       const address = value.email.trim();

@@ -10,7 +10,7 @@ const definition = tie
     {
       key: 'cards',
       type: 'list',
-      props: { label: 'Questions' },
+      props: { label: 'Questions', rowText: 'prompt' },
       fields: [
         { key: 'prompt', type: 'text', props: { label: 'Question' } },
         {

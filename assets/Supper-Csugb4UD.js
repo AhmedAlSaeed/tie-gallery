@@ -31,6 +31,7 @@ const definition = tie
       type: 'list',
       props: {
         label: 'Ingredients per serving',
+        rowText: 'name',
         description: 'Enter amounts for one person. The shopping list scales automatically.',
       },
       fields: [
@@ -43,7 +44,7 @@ const definition = tie
     {
       key: 'steps',
       type: 'list',
-      props: { label: 'Method' },
+      props: { label: 'Method', rowText: 'step' },
       fields: [
         { key: 'step', type: 'text', props: { label: 'Instruction' } },
         { key: 'minutes', type: 'number', props: { label: 'Minutes', min: 1 } },

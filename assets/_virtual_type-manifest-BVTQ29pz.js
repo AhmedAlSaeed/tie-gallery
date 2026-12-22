@@ -7322,6 +7322,10 @@ export type StructureTarget<Base, Val, E, Prefix extends string, Top extends boo
     } ? CheckedInnerNodes<F, Top, Prev[D], R> : never;
 } & LayoutPartNodeProps<T, R> : {
     readonly type: \`unknown node type '\${T}'\`;
+} : E extends {
+    readonly fields: infer F extends readonly NodeLike[];
+} ? NodeLike & {
+    readonly fields: CheckedInnerNodes<F, Top, Prev[D], R>;
 } : NodeLike;
 type PropsItems<E> = E extends {
     readonly props: infer P;
@@ -7400,9 +7404,9 @@ type ValidTarget<E, Top extends boolean, D extends number, R extends RegistrySha
 } ? C extends {
     readonly props?: infer TP;
 } ? keyof P extends keyof TP ? true : false : false : true : false : never;
-type CheckedInnerNodes<N extends readonly NodeLike[], Top extends boolean = true, D extends number = 4, R extends RegistryShape = EmptyRegistry> = D extends 0 ? readonly NodeLike[] : false extends ValidInner<N[number], Top, D, R> ? CheckedInnerTarget<N, Top, D, R> : N;
+type CheckedInnerNodes<N extends readonly NodeLike[], Top extends boolean = true, D extends number = 4, R extends RegistryShape = EmptyRegistry> = D extends 0 ? readonly NodeLike[] : false extends ValidInner<N[number], Top, D, R> ? N extends CheckedInnerTarget<N, Top, D, R> ? never : CheckedInnerTarget<N, Top, D, R> : N;
 type KnownNodeKey = 'key' | 'type' | 'value' | 'mount' | 'required' | 'hidden' | 'schema' | 'props' | 'id' | 'className' | 'class' | 'style' | 'defaultValue' | 'wrap' | 'updateOn' | 'showErrors' | 'on' | 'fields' | 'item' | 'span' | 'role';
-type CheckedElem<E, Top extends boolean, R extends RegistryShape = EmptyRegistry> = NodeLike extends E ? AnyFieldOffer['node'] : E extends NodeLike ? keyof E extends KnownNodeKey ? CheckedNode<E, Top, 4, R> extends infer C ? E extends {
+type CheckedElem<E extends NodeLike, Top extends boolean, R extends RegistryShape = EmptyRegistry> = NodeLike extends E ? AnyFieldOffer['node'] : E extends unknown ? keyof E extends KnownNodeKey ? CheckedNode<E, Top, 4, R> extends infer C ? E extends {
     readonly type: '';
 } ? E & C : keyof E['props'] extends AllowedProps<C> ? C : ExactNodeProps<E['props'], C> : never : \`unknown node option '\${Exclude<keyof E, KnownNodeKey> & string}'\` : never;
 /** The per-node targets a fields-first literal is checked against, one from each node's own \`type\`. {@link docs/vnext/defining-forms} */
@@ -7654,6 +7658,10 @@ export type StructureTarget<Base, Val, E, Prefix extends string, Top extends boo
     } ? CheckedInnerNodes<F, Top, Prev[D], R, Items> : never;
 } & LayoutPartNodeProps<T, R> : {
     readonly type: \`unknown node type '\${T}'\`;
+} : Schema extends true ? NodeLike : E extends {
+    readonly fields: infer F extends readonly NodeLike[];
+} ? NodeLike & {
+    readonly fields: CheckedInnerNodes<F, Top, Prev[D], R, Items>;
 } : NodeLike;
 type PropsItems<E> = E extends {
     readonly props: infer P;
@@ -7717,7 +7725,7 @@ type CheckedInnerNodes<N extends readonly NodeLike[], Top extends boolean = true
     } ? C extends {
         readonly props?: infer TP;
     } ? keyof P extends keyof TP ? true : false : false : true : false : never : false : false;
-} extends infer O ? false extends O[keyof O] ? CheckedInnerTarget<N, Top, D, R, Items> : N : never;
+} extends infer O ? false extends O[keyof O] ? N extends CheckedInnerTarget<N, Top, D, R, Items> ? never : CheckedInnerTarget<N, Top, D, R, Items> : N : never;
 type KnownNodeKey = 'key' | 'type' | 'value' | 'mount' | 'required' | 'hidden' | 'schema' | 'props' | 'id' | 'className' | 'class' | 'style' | 'defaultValue' | 'wrap' | 'updateOn' | 'showErrors' | 'on' | 'fields' | 'item' | 'span' | 'role';
 /** What a widened node offers a completion: every field node of a registry or a layout hint, read through a property so each union resolves once per registry. {@link docs/vnext/fields-first} */
 export interface AnyFieldOffer<R extends RegistryShape = EmptyRegistry> {

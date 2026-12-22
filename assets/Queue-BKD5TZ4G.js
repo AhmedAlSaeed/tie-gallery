@@ -25,7 +25,7 @@ const definition = tie
     {
       key: 'shows',
       type: 'list',
-      props: { label: 'Queue' },
+      props: { label: 'Queue', rowText: 'title' },
       fields: [
         { key: 'title', type: 'text', props: { label: 'Show' } },
         {
@@ -37,7 +37,7 @@ const definition = tie
             {
               key: 'episodes',
               type: 'list',
-              props: { label: 'Episodes' },
+              props: { label: 'Episodes', rowText: 'episode' },
               fields: [
                 { key: 'episode', type: 'text', props: { label: 'Episode' } },
                 { key: 'seen', type: 'checkbox', props: { label: 'Watched' } },

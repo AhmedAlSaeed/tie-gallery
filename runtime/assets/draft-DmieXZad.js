@@ -1,0 +1,1 @@
+var e=new WeakMap,t={status:()=>`idle`,restoredAt:()=>void 0,discard:()=>void 0,flush:()=>Promise.resolve()};function n(n){return e.get(n)??t}function r(t,n){e.set(t,n)}function i(e){return`~createDraft`in e}export{n,i as r,r as t};

@@ -7818,6 +7818,7 @@ export {};
 //# sourceMappingURL=check.d.ts.map`,"file:///node_modules/@tiekit/form/types/nodes/defaults.d.ts":`import type { Prev } from '@tiekit/core';
 import type { ResolveKey } from '../path.js';
 import type { NodeLike } from './value.js';
+import type { ChildNodes } from './walk.js';
 type ValibotDefaulted<S> = S extends {
     readonly type: 'optional' | 'exact_optional' | 'undefinedable' | 'nullable' | 'nullish';
     readonly default: infer D;
@@ -7870,7 +7871,13 @@ type NodeDefaulted<E, Prefix extends string, D extends number> = D extends 0 ? n
 } ? never : NodeDefaulted<F[number], \`\${P}.\`, Prev[D]> : never) : never : E extends {
     readonly fields: infer F extends readonly NodeLike[];
 } ? NodeDefaulted<F[number], Prefix, Prev[D]> : never : never;
-export type NodeDefaultedPaths<N, Prefix extends string = '', D extends number = 4> = NodeDefaulted<N extends readonly unknown[] ? N[number] : N, Prefix, D>;
+type HasNodeDefault<E, D extends number = 4> = D extends 0 ? never : E extends {
+    readonly defaultValue: unknown;
+} | {
+    readonly schema: unknown;
+} ? true : 'fields' extends keyof E ? HasNodeDefault<ChildNodes<E>, Prev[D]> : never;
+type DefaultedIn<E, Prefix extends string, D extends number> = NodeDefaulted<E, Prefix, D> extends infer P extends string ? P : never;
+export type NodeDefaultedPaths<N, Prefix extends string = '', D extends number = 4> = N extends readonly unknown[] ? number extends N['length'] ? [HasNodeDefault<N[number], D>] extends [never] ? never : DefaultedIn<N[number], Prefix, D> : DefaultedIn<N[number], Prefix, D> : DefaultedIn<N, Prefix, D>;
 type ValueLeaf<X, Prefix extends string> = [X] extends [undefined] ? never : X extends (...args: never[]) => unknown ? Prefix extends '' ? never : Prefix : X extends Date ? Prefix extends '' ? never : Prefix : X extends readonly unknown[] ? Prefix extends '' ? never : Prefix : X extends object ? Prefix extends '' ? never : Prefix : Prefix extends '' ? never : Prefix;
 export type DefaultValuePaths<X, Prefix extends string = '', D extends number = 4> = D extends 0 ? never : X extends object ? X extends readonly unknown[] | Date | ((...args: never[]) => unknown) ? ValueLeaf<X, Prefix> : {
     [K in keyof X & string]-?: DefaultValuePaths<X[K], Prefix extends '' ? K : \`\${Prefix}.\${K}\`, Prev[D]>;
@@ -8302,9 +8309,16 @@ type SchemaPairs<E, Prefix extends string, M extends Mode, Anchored extends bool
 /** The input overrides a node array carries, one per node or \`.field\` schema. {@link docs/vnext/field-schemas} */
 export type InputPairsOf<N extends readonly (InlineNodeLike | string)[]> = PairsOf<N, 'in'>;
 export type OutputPairsOf<N extends readonly (InlineNodeLike | string)[]> = PairsOf<N, 'out'>;
+type HasNodeSchema<E, D extends number = 4> = D extends 0 ? never : E extends string ? never : E extends {
+    readonly schema: AnySchema;
+} ? true : keyof E & ('fields' | 'item') extends never ? never : (E extends {
+    readonly item: infer I;
+} ? I extends {
+    readonly schema: AnySchema;
+} ? true : never : never) | ('fields' extends keyof E ? HasNodeSchema<ChildNodes<E>, Prev[D]> : never);
 type PairsOf<N extends readonly (InlineNodeLike | string)[], M extends Mode> = [
-    HasPathKey<N[number]>
-] extends [never] ? SchemaPairs<N[number], '', M, false> : SchemaPairs<N[number], '', M, true>;
+    HasNodeSchema<N[number]>
+] extends [never] ? never : [HasPathKey<N[number]>] extends [never] ? SchemaPairs<N[number], '', M, false> : SchemaPairs<N[number], '', M, true>;
 type InputAt<P extends string, Pairs> = Pairs extends FieldInputPair<P, infer I> ? I : never;
 type HasPairsUnder<P extends string, Pairs> = [P] extends [''] ? true : Pairs extends FieldInputPair<infer K, unknown> ? K extends \`\${P}.\${string}\` | \`\${P}[]\${string}\` ? true : never : never;
 type PatchSingle<V, P extends string, Pairs> = V extends null | undefined ? V : V extends readonly (infer Item)[] ? V extends unknown[] ? PatchValue<Item, \`\${P}[]\`, Pairs>[] : readonly PatchValue<Item, \`\${P}[]\`, Pairs>[] : V extends object ? {
@@ -8596,7 +8610,7 @@ import type { Prev, Prettify } from '@tiekit/core';
 type PrettifyShape<T> = [T] extends [unknown] ? Prettify<T> : never;
 import type { AnySchema, ListItems } from '../definition.js';
 import type { Token } from '../../registry/token.js';
-import type { Few, Phrase } from '../sentence.js';
+import type { Few, FewWords, Phrase } from '../sentence.js';
 import type { FieldName, EmptyRegistry, NodeFieldProps, RegistryShape } from '../field.js';
 import type { Text } from '../text.js';
 import type { AnchoredNodes, HasPathKey, KeyedNodes, LocalPathNodes, PathKeyedNodes } from './walk.js';
@@ -8637,7 +8651,7 @@ export type RowKeyOf<Row> = [Row] extends [object] ? Row extends readonly unknow
 export type ItemTextKey<Items> = [ListItemOf<Items>] extends [never] ? never : ListItemOf<Items> extends object ? ListItemOf<Items> extends readonly unknown[] | Date ? never : Extract<keyof ListItemOf<Items>, string> : never;
 /** The sentence for an itemText key that the item does not have. {@link docs/vnext/list-fixed-items} */
 export type ListItemTextError<Key, Items> = Key extends ItemTextKey<Items> ? Key : \`'\${Key & string}' is not a key of the item; \${ItemKeysText<Items>}\${string}\`;
-type ItemKeysText<Items> = [ItemTextKey<Items>] extends [never] ? 'the item has no keys' : \`keys are \${Phrase<Few<ItemTextKey<Items>, 6>>}\`;
+type ItemKeysText<Items> = [ItemTextKey<Items>] extends [never] ? 'the item has no keys' : \`keys are \${FewWords<ItemTextKey<Items>, 6>}\`;
 /** The sentence for an itemKey key the row and its items do not share. {@link docs/vnext/list-fixed-items} */
 export type ListItemKeyError<Key, Row, Items> = Key extends Extract<RowKeyOf<Row>, ItemTextKey<Items>> ? Key : \`'\${Key & string}' is not a key of both the row and its items; \${ItemKeysText<Items>}\${string}\`;
 /** The sentence for items that are neither an array nor a token holding one. {@link docs/vnext/list-fixed-items} */
@@ -8792,7 +8806,7 @@ type LevelValue<U, M extends Mode, D extends number, R extends RegistryShape = E
     LocalPathNodes<U>
 ] extends [never] ? ValueMap<PathKeyedNodes<U>, M, D, true, R> : Insert<ValueMap<PathKeyedNodes<U>, M, D, true, R>, EntriesOf<LocalPathNodes<U>>, M, D, R>;
 type RootValue<Ns extends readonly NodeLike[], M extends Mode, D extends number, R extends RegistryShape = EmptyRegistry> = [HasPathKey<Ns[number]>] extends [never] ? ValueMap<KeyedNodes<Ns[number]>, M, D, false, R> : [AnchoredNodes<Ns[number]>] extends [never] ? LevelValue<Ns[number], M, D, R> : Insert<LevelValue<Ns[number], M, D, R>, AnchoredNodes<Ns[number]>, M, D, R>;
-export type UnknownField<T extends string, R extends RegistryShape> = T extends unknown ? FieldName<R> | \`'\${T}' is not a field type of this registry: \${Phrase<Few<T extends string ? FieldName<R> : never, 6>>}\${string}\` : never;
+export type UnknownField<T extends string, R extends RegistryShape> = T extends unknown ? FieldName<R> | \`'\${T}' is not a field type of this registry: \${FewWords<T extends string ? FieldName<R> : never, 6>}\${string}\` : never;
 type UnknownProp<K extends string, T extends string, Props> = Few<Nearest<Props, '', K>, 3> extends infer Close extends readonly string[] ? Close extends readonly [] ? \`'\${K}' is not a prop of '\${T}'\` : \`'\${K}' is not a prop of '\${T}'; did you mean \${Phrase<Close>}?\` : never;
 export type AllowedProps<C> = C extends {
     readonly props?: infer Props;
@@ -9013,7 +9027,7 @@ export type ListItemsAt<N extends readonly (NodeLike | string)[], M, P extends s
     ItemsAt<N, M, P>
 ] extends [never] ? never : ListItemOf<ItemsAt<N, M, P>>;
 export {};
-//# sourceMappingURL=reads.d.ts.map`,"file:///node_modules/@tiekit/form/types/sentence.d.ts":"import type { IsAny } from '@tiekit/core';\ntype LastOf<U> = (U extends unknown ? (arg: () => U) => void : never) extends (arg: infer I) => void ? I extends () => infer L ? L : never : never;\n/** The members of `U` as a tuple of at most `Max`, ending in `…`. {@link docs/vnext/type-safety#type-errors-are-sentences} */\nexport type Few<U, Max extends number, Acc extends readonly unknown[] = []> = [U] extends [never] ? Acc : Acc['length'] extends Max ? [...Acc, '…'] : LastOf<U> extends infer L ? Few<Exclude<U, L>, Max, [L, ...Acc]> : never;\n/** `'a'`, `'a' or 'b'`, `'a', 'b' or 'c'`, `'a', 'b', …`: the tuple as a phrase, each name quoted. {@link docs/vnext/type-safety} */\nexport type Phrase<T extends readonly unknown[]> = T extends readonly [\n    ...infer Init extends readonly string[],\n    '…'\n] ? `${Quoted<Init>}, …` : T extends readonly [infer A extends string] ? `'${A}'` : T extends readonly [...infer Init extends readonly string[], infer L extends string] ? `${Quoted<Init>} or '${L}'` : '';\ntype Quoted<T extends readonly string[]> = T extends readonly [infer A extends string] ? `'${A}'` : T extends readonly [infer A extends string, ...infer Rest extends readonly string[]] ? `'${A}', ${Quoted<Rest>}` : '';\ntype NameOf<T> = IsAny<T> extends true ? 'any' : unknown extends T ? 'unknown' : T extends string ? 'string' : T extends number ? 'number' : T extends boolean ? 'boolean' : T extends bigint ? 'bigint' : T extends null ? 'null' : T extends undefined ? 'undefined' : T extends Date ? 'Date' : T extends readonly unknown[] ? 'list' : T extends (...args: never) => unknown ? 'function' : 'object';\ntype Pipe<T extends readonly string[]> = T extends readonly [infer A extends string] ? A : T extends readonly [infer A extends string, ...infer Rest extends readonly string[]] ? `${A} | ${Pipe<Rest>}` : 'unknown';\n/** `string`, `number | undefined`: the types a value can have, without the structure behind `object`. {@link docs/vnext/type-safety} */\nexport type TypeWords<T> = [T] extends [never] ? 'never' : Few<NameOf<T>, 4> extends infer W extends readonly string[] ? Pipe<W> : 'a mix of types';\nexport {};\n//# sourceMappingURL=sentence.d.ts.map","file:///node_modules/@tiekit/form/types/states.d.ts":`import type { Leaf, Prettify, Prev } from '@tiekit/core';
+//# sourceMappingURL=reads.d.ts.map`,"file:///node_modules/@tiekit/form/types/sentence.d.ts":"import type { IsAny } from '@tiekit/core';\ntype LastOf<U> = (U extends unknown ? (arg: () => U) => void : never) extends (arg: infer I) => void ? I extends () => infer L ? L : never : never;\n/** The members of `U` as a tuple of at most `Max`, ending in `…`. {@link docs/vnext/type-safety#type-errors-are-sentences} */\nexport type Few<U, Max extends number, Acc extends readonly unknown[] = []> = [U] extends [never] ? Acc : Acc['length'] extends Max ? [...Acc, '…'] : LastOf<U> extends infer L ? Few<Exclude<U, L>, Max, [L, ...Acc]> : never;\n/** `'a'`, `'a' or 'b'`, `'a', 'b' or 'c'`, `'a', 'b', …`: the tuple as a phrase, each name quoted. {@link docs/vnext/type-safety} */\nexport type Phrase<T extends readonly unknown[]> = T extends readonly [\n    ...infer Init extends readonly string[],\n    '…'\n] ? `${Quoted<Init>}, …` : T extends readonly [infer A extends string] ? `'${A}'` : T extends readonly [...infer Init extends readonly string[], infer L extends string] ? `${Quoted<Init>} or '${L}'` : '';\n/** The members of `U` as a phrase of at most `Max` names. {@link docs/vnext/type-safety#type-errors-are-sentences} */\nexport type FewWords<U, Max extends number> = Few<U, Max> extends infer W extends readonly string[] ? Phrase<W> : never;\ntype Quoted<T extends readonly string[]> = T extends readonly [infer A extends string] ? `'${A}'` : T extends readonly [infer A extends string, ...infer Rest extends readonly string[]] ? `'${A}', ${Quoted<Rest>}` : '';\ntype NameOf<T> = IsAny<T> extends true ? 'any' : unknown extends T ? 'unknown' : T extends string ? 'string' : T extends number ? 'number' : T extends boolean ? 'boolean' : T extends bigint ? 'bigint' : T extends null ? 'null' : T extends undefined ? 'undefined' : T extends Date ? 'Date' : T extends readonly unknown[] ? 'list' : T extends (...args: never) => unknown ? 'function' : 'object';\ntype Pipe<T extends readonly string[]> = T extends readonly [infer A extends string] ? A : T extends readonly [infer A extends string, ...infer Rest extends readonly string[]] ? `${A} | ${Pipe<Rest>}` : 'unknown';\n/** `string`, `number | undefined`: the types a value can have, without the structure behind `object`. {@link docs/vnext/type-safety} */\nexport type TypeWords<T> = [T] extends [never] ? 'never' : Few<NameOf<T>, 4> extends infer W extends readonly string[] ? Pipe<W> : 'a mix of types';\nexport {};\n//# sourceMappingURL=sentence.d.ts.map","file:///node_modules/@tiekit/form/types/states.d.ts":`import type { Leaf, Prettify, Prev } from '@tiekit/core';
 import type { AnySchema, CheckContext, CheckResult, Condition, ResetTransition, StateRule } from './definition.js';
 import type { FieldFrameProps, EmptyRegistry, PropsFor, RegistryShape } from './field.js';
 import type { NodeLike, SchemaInput } from './nodes/value.js';
@@ -9305,7 +9319,8 @@ type StepNodeLike = {
 type StructureWithFields<Node> = Node extends {
     readonly fields: readonly unknown[];
 } ? 'key' extends keyof Node ? never : true : never;
-export type StepKeysOfNodes<N> = 0 extends 1 & N ? string : N extends readonly unknown[] ? Extract<N[number], StepNodeLike> extends infer Step ? [Step] extends [never] ? StructureWithFields<N[number]> extends never ? never : string : N extends readonly [unknown, ...unknown[]] ? KeysFromList<StepKeyList<N>> : StepKeyOfNode<Step> : never : never;
+type StepKeysIn<N> = 0 extends 1 & N ? string : N extends readonly unknown[] ? Extract<N[number], StepNodeLike> extends infer Step ? [Step] extends [never] ? StructureWithFields<N[number]> extends never ? never : string : N extends readonly [unknown, ...unknown[]] ? KeysFromList<StepKeyList<N>> : StepKeyOfNode<Step> : never : never;
+export type StepKeysOfNodes<N> = StepKeysIn<N> extends infer K extends string ? K : never;
 export {};
 //# sourceMappingURL=step-keys.d.ts.map`,"file:///node_modules/@tiekit/form/types/text.d.ts":`/** A JSON value carried as message data. {@link docs/vnext/i18n} */
 export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {

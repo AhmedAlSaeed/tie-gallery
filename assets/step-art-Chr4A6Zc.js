@@ -1,0 +1,1 @@
+import{t as e}from"./utils-BbNuOAQ7.js";var t=t=>e(t?.props);export{t};

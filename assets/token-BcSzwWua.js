@@ -1,1 +1,0 @@
-import{pn as e}from"./internal-9Hnuj5c9.js";var t=e(`table`);export{t};

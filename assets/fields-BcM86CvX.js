@@ -1,0 +1,137 @@
+var e=`/** @jsxImportSource @solidjs/web */
+import { For } from 'solid-js';
+import {
+  createPrimitive,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  FieldWrapper,
+  type WrapOf,
+} from '@tiekit/form-solid';
+import { defineField, type FieldOf } from '@tiekit/form-solid/define-field';
+import { checkboxGroup, choice, number } from '@tiekit/form/primitives';
+import type { KitFieldProps } from '@tiekit/form/adapter';
+import { COLUMN_LABELS, STATUS_LABELS, TAG_LABELS } from './data';
+
+const FIELD_SLOTS: Readonly<Record<string, string>> = {
+  'filters.q': 'grid-field--search',
+  'filters.status': 'grid-field--status',
+  'filters.from': 'grid-field--date',
+  'filters.to': 'grid-field--date',
+  'filters.min': 'grid-field--score',
+  'filters.max': 'grid-field--score',
+  'sort.by': 'grid-field--sort',
+  'sort.dir': 'grid-field--direction',
+  'page.size': 'grid-field--size',
+};
+
+function optionLabel(path: string, value: unknown): string {
+  const key = typeof value === 'string' ? value : '';
+  if (path === 'filters.status')
+    return key === 'all'
+      ? 'All statuses'
+      : (STATUS_LABELS[key as keyof typeof STATUS_LABELS] ?? key);
+  if (path === 'sort.by') return COLUMN_LABELS[key as keyof typeof COLUMN_LABELS] ?? key;
+  if (path === 'sort.dir') return key === 'asc' ? 'Ascending' : 'Descending';
+  if (path === 'filters.tags') return TAG_LABELS[key as keyof typeof TAG_LABELS] ?? key;
+  return key;
+}
+
+export const GridFrame = defineField((f: WrapOf) => {
+  const tags = (): boolean => f.field.path === 'filters.tags';
+  const slot = (): string => FIELD_SLOTS[f.field.path] ?? '';
+  return (
+    <FieldWrapper
+      class={tags() ? 'grid-tags' : \`grid-field \${slot()}\`}
+      role={tags() ? 'group' : undefined}
+      aria-labelledby={tags() ? f.field.ids.label : undefined}
+    >
+      <FieldLabel
+        class={tags() ? 'grid-tags-label' : undefined}
+        render={
+          tags()
+            ? () => (
+                <>
+                  Tags <span>match any</span>
+                </>
+              )
+            : undefined
+        }
+      />
+      <FieldControl />
+      <FieldError class="grid-error" />
+    </FieldWrapper>
+  );
+});
+
+export const GridText = defineField((f: FieldOf<string, KitFieldProps<'text'>>) => (
+  <div class="grid-search">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="m13 13 4 4" />
+    </svg>
+    <input {...f.input()} type="search" placeholder={f.props.placeholder} />
+  </div>
+));
+
+export const GridSelect = defineField((f: FieldOf<string, KitFieldProps<'select'>>) => {
+  const field = createPrimitive(choice, f);
+  return (
+    <select {...field.selectProps()}>
+      <For each={field.options()} keyed={false}>
+        {(option) => (
+          <option {...field.optionProps(option().value)}>
+            {optionLabel(f.path, option().value)}
+          </option>
+        )}
+      </For>
+    </select>
+  );
+});
+
+export const GridNumber = defineField((f: FieldOf<number, KitFieldProps<'number'>>) => {
+  const field = createPrimitive(number, f, { clampOnCommit: true });
+  return (
+    <input
+      {...field.inputProps()}
+      min={field.min()}
+      max={field.max()}
+      step={f.path === 'page.size' ? 3 : undefined}
+      placeholder={f.props.placeholder}
+    />
+  );
+});
+
+export const GridDate = defineField((f: FieldOf<string, KitFieldProps<'date'>>) => (
+  <input
+    {...f.input()}
+    type="date"
+    onInput={(event) => {
+      const value = event.currentTarget.value;
+      if (value !== '') f.setValue(value);
+    }}
+  />
+));
+
+export const GridTags = defineField(
+  (f: FieldOf<readonly string[], KitFieldProps<'multiSelect'>>) => {
+    const field = createPrimitive(checkboxGroup, f);
+    const checked = (value: unknown): boolean =>
+      (f.value ?? []).some((selected) => selected === value);
+    return (
+      <div class="grid-tag-list">
+        <For each={field.options()} keyed={false}>
+          {(option) => {
+            return (
+              <label class={checked(option().value) ? 'grid-tag-chip is-on' : 'grid-tag-chip'}>
+                <input {...field.itemProps(option().value)} />
+                <span>{optionLabel(f.path, option().value)}</span>
+              </label>
+            );
+          }}
+        </For>
+      </div>
+    );
+  },
+);
+`;export{e as default};

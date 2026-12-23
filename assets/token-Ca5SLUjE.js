@@ -1,1 +1,0 @@
-import{mn as e}from"./internal-ue7dVCAr.js";var t=e(`table`);export{t};

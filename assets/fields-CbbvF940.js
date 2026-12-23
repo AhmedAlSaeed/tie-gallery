@@ -1,0 +1,73 @@
+var e=`/** @jsxImportSource @solidjs/web */
+import { For } from 'solid-js';
+import {
+  createPrimitive,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldWrapper,
+  type WrapOf,
+} from '@tiekit/form-solid';
+import { choice } from '@tiekit/form/primitives';
+import { defineField, type FieldOf } from '@tiekit/form-solid/define-field';
+import type { KitFieldProps } from '@tiekit/form/adapter';
+import { passOf } from './logic';
+
+export const JoinFrame = defineField((_f: WrapOf) => {
+  return (
+    <FieldWrapper class="jnf-field">
+      <FieldLabel />
+      <FieldControl />
+      <FieldDescription />
+      <FieldError class="jnf-error" />
+    </FieldWrapper>
+  );
+});
+
+export const JoinPassFrame = defineField((_f: WrapOf) => {
+  return (
+    <FieldWrapper as="fieldset" class="jnf-fieldset">
+      <FieldLabel />
+      <FieldControl />
+      <FieldError class="jnf-error" />
+    </FieldWrapper>
+  );
+});
+
+export const JoinText = defineField((f: FieldOf<string, KitFieldProps<'text'>>) => (
+  <input
+    {...f.input()}
+    type={f.props.inputType ?? 'text'}
+    autocomplete={f.props.autocomplete}
+    placeholder={f.props.placeholder}
+  />
+));
+
+export const JoinPass = defineField(
+  (f: FieldOf<string, KitFieldProps<'radio'>>) => {
+    const field = createPrimitive(choice, f);
+    return (
+      <div class="jnf-passes">
+        <For each={f.props.options ?? []}>
+          {(option) => {
+            const id = String(option.value);
+            const info = passOf(id);
+            return (
+              <label class={f.value === id ? 'jnf-pass is-active' : 'jnf-pass'}>
+                <input {...field.radioProps(option.value)} />
+                <span class="jnf-pass-top">
+                  <span>{option.label}</span>
+                  <span class="jnf-price">{info.price}</span>
+                </span>
+                <span class="jnf-pass-sub">{info.sub}</span>
+              </label>
+            );
+          }}
+        </For>
+      </div>
+    );
+  },
+  { wrap: 'inline' },
+);
+`;export{e as default};

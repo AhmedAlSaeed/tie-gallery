@@ -1,0 +1,1 @@
+import{j as e,u as t}from"./solid.dev-CymN4vHB.js";import{t as n}from"./define-field-OAj7nGNm.js";import{n as r}from"./field-CR86vc7H.js";var i=n(n=>t(r,e(()=>n.field))),a=n(n=>t(r,e(()=>n.field,{inline:!0})));export{i as default,a as inline};

@@ -1,0 +1,123 @@
+var e=`/** @jsxImportSource @solidjs/web */
+import { For, Show } from 'solid-js';
+import {
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FieldWrapper,
+  createPrimitive,
+  type WrapOf,
+} from '@tiekit/form-solid';
+import { defineField, type FieldOf } from '@tiekit/form-solid/define-field';
+import { choice, number, slider, text } from '@tiekit/form/primitives';
+import { difficultyChoices } from './data';
+
+type Textual = { readonly label?: string; readonly placeholder?: string };
+type Range = {
+  readonly label?: string;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+  readonly className?: string;
+};
+type Options = {
+  readonly label?: string;
+  readonly options?: readonly { readonly value: string; readonly label: string }[];
+};
+
+const extraClass = (value: unknown): string => (typeof value === 'string' ? \` \${value}\` : '');
+
+export const TerrainFrame = defineField((f: WrapOf<{ unit?: string }>) => {
+  const readout = (): string | undefined => {
+    const unit = f.props.unit;
+    return unit === undefined || typeof f.field.value !== 'number'
+      ? undefined
+      : \`\${f.field.value} \${unit}\`;
+  };
+  return (
+    <FieldWrapper class={\`terrain-field\${extraClass(f.field.props['className'])}\`}>
+      <FieldLabel
+        render={(view) => (
+          <>
+            {view.f.props.label}{' '}
+            <Show when={readout()}>
+              {(reading) => <output for={view.control.id}>{reading()}</output>}
+            </Show>
+          </>
+        )}
+      />
+      <FieldControl />
+      <FieldDescription />
+      <FieldError class="terrain-error" />
+    </FieldWrapper>
+  );
+});
+
+export const TerrainFieldset = defineField((_f: WrapOf<{ unit?: string }>) => {
+  return (
+    <FieldWrapper as="fieldset" class="terrain-fieldset">
+      <FieldLabel />
+      <FieldControl />
+      <FieldError class="terrain-error" />
+    </FieldWrapper>
+  );
+});
+
+export const TerrainText = defineField((f: FieldOf<string, Textual>) => {
+  const field = createPrimitive(text, f);
+  return <input {...field.inputProps()} autocomplete="off" />;
+});
+
+export const TerrainNumber = defineField((f: FieldOf<number, Range>) => {
+  const field = createPrimitive(number, f);
+  return <input {...field.inputProps()} />;
+});
+
+export const TerrainSlider = defineField((f: FieldOf<number, Range>) => {
+  const api = createPrimitive(slider, f);
+  const reading = () => {
+    const n = Number(api.value() ?? api.min());
+    return n + (f.path === 'distance' ? ' km' : ' m');
+  };
+  return <input {...api.inputProps()} aria-valuetext={reading()} />;
+});
+
+export const TerrainSelect = defineField((f: FieldOf<string, Options>) => {
+  const api = createPrimitive(choice, f);
+  return (
+    <select {...api.selectProps()}>
+      <For each={api.options()} keyed={false}>
+        {(option) => <option {...api.optionProps(option().value)}>{option().label}</option>}
+      </For>
+    </select>
+  );
+});
+
+export const TerrainDifficulty = defineField(
+  (f: FieldOf<string, Options>) => {
+    const api = createPrimitive(choice, f);
+    return (
+      <div {...api.listProps()} class="terrain-difficulties">
+        <For each={api.options()} keyed={false}>
+          {(option) => {
+            const active = () => api.value() === option().value;
+            return (
+              <label
+                class={
+                  active() ? 'terrain-difficulty terrain-difficulty-active' : 'terrain-difficulty'
+                }
+              >
+                <input {...api.radioProps(option().value)} />
+                <strong>{option().label}</strong>
+                <small>{difficultyChoices.get(String(option().value)).note}</small>
+              </label>
+            );
+          }}
+        </For>
+      </div>
+    );
+  },
+  { wrap: 'inline' },
+);
+`;export{e as default};

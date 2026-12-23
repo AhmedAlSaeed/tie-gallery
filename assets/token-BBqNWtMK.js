@@ -1,1 +1,0 @@
-import{hn as e}from"./internal-l72NsTQM.js";var t=e(`table`);export{t};

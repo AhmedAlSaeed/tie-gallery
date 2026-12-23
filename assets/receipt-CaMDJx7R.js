@@ -1,1 +1,0 @@
-import{B as e}from"./internal-DtzCccLm.js";function t(t){return n=>{n!==null&&e(t)?.takeDelivered()===!0&&queueMicrotask(()=>{let{ownerDocument:e}=n;(e.activeElement===null||e.activeElement===e.body)&&(n.hasAttribute(`tabindex`)||(n.tabIndex=-1),n.focus())})}}export{t};

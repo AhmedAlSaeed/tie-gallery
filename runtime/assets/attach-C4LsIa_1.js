@@ -1,1 +1,0 @@
-import{t as e}from"./utils-Bc64K9dy.js";import{c as t}from"./internal-BzjhyLGe.js";function n(n,r,i={}){let a=t(n);if(a===void 0)throw TypeError(`attachAction needs a form made by createForm.`);return e(a.attach(e({...i,run:r})))}export{n as t};

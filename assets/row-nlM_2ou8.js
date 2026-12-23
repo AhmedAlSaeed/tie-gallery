@@ -1,0 +1,1 @@
+import{u as e}from"./web.dev-xYdFK2DF.js";import{t}from"./define-field-xrYcouD6.js";var n=t(t=>e(()=>t.children));export{n as default};

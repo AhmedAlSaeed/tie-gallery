@@ -1,0 +1,1 @@
+var e=new WeakMap,t=()=>void 0,n={api:{status:()=>`idle`,restoredAt:t,discard:t,flush:async()=>t()},subscribe:()=>t,snapshot:t};function r(t){return e.get(t)??n}function i(t,n){e.set(t,n)}function a(e){return`~createDraft`in e}export{r as n,a as r,i as t};

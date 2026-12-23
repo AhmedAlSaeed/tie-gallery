@@ -1,1 +1,0 @@
-import{c as e,l as t,m as n,y as r}from"./web.dev-BouP0bSW.js";import{t as i}from"./define-field-BdK5CIgQ.js";var a=r(`<div data-tie-grid>`),o=i(r=>{var i=a();return t(i,()=>r.children),e(()=>r.props.columns,e=>{n(i,`data-columns`,e)}),i});export{o as TerrainGrid};

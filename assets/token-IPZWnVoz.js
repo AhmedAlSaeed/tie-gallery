@@ -1,1 +1,0 @@
-import{pn as e}from"./internal-DJ2-mnwW.js";var t=e(`table`);export{t};

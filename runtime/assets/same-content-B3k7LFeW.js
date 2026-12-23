@@ -1,0 +1,1 @@
+function e(t,n,r){if(Object.is(t,n))return!0;if(r===0||typeof t!=`object`||!t||!n)return!1;let i=Object.getPrototypeOf(t);if(i!==Object.getPrototypeOf(n)||i!==Object.prototype&&i!==Array.prototype)return!1;let a=Object.entries(t);return a.length===Object.keys(n).length&&a.every(([t,i])=>Object.hasOwn(n,t)&&e(i,Reflect.get(n,t),r-1))}export{e as t};

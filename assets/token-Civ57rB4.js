@@ -1,0 +1,1 @@
+import{yn as e}from"./internal-BO6vSFZE.js";var t=e(`table`);export{t};

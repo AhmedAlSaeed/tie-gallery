@@ -1,1 +1,0 @@
-import{pn as e}from"./internal-ci-0ys7P.js";var t=e(`deck-desk`),n={duration:420,easing:`cubic-bezier(0.2, 1.1, 0.4, 1)`};export{n,t};

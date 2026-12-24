@@ -1,0 +1,1 @@
+var e=e=>{let t=String(e),n=t.indexOf(`e-`);if(n>=0){let e=t.slice(0,n),r=e.indexOf(`.`);return Number(t.slice(n+2))+(r<0?0:e.length-r-1)}let r=t.indexOf(`.`);return r<0?0:t.length-r-1},t=(e,t,n)=>{let r=(t-e)/n,i=Math.round(r),a=1e-9+1e-15*(Math.abs(t)+Math.abs(e))/n;return Math.abs(r-i)>a?r:i};export{t as n,e as t};

@@ -1,0 +1,1 @@
+function e(e){return new Worker(`/tie-gallery/assets/ts.worker-C39tFd8X.js`,{name:e?.name})}export{e as default};

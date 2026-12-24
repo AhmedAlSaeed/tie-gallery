@@ -1,1 +1,0 @@
-function e(e){return new Worker(`/tie-gallery/assets/ts.worker-0ZztA-JB.js`,{name:e?.name})}export{e as default};

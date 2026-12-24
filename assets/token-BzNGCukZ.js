@@ -1,0 +1,1 @@
+import{hn as e}from"./internal-DuFILrpJ.js";var t=e(`table`);export{t};

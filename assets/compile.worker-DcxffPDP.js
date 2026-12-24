@@ -1,1 +1,0 @@
-function e(e){return new Worker(`/tie-gallery/assets/compile.worker-CtPvbM7-.js`,{name:e?.name})}export{e as default};

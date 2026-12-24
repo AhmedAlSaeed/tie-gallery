@@ -1,1 +1,0 @@
-import{pn as e}from"./internal-DOW_CYV9.js";var t=e(`table`);export{t};

@@ -1,1 +1,0 @@
-import{l as e,v as t}from"./web.dev-CWvQ7q4w.js";import{t as n}from"./define-field-BOHc30IK.js";var r=t(`<div class=synth-sliders>`),i=n(t=>{var n=r();return e(n,()=>t.children),n});export{i as SynthSliders};

@@ -1,1 +1,0 @@
-import{Nt as e,y as t}from"./solid.dev-CF-KDNC8.js";import{t as n}from"./define-field-Dgg9NUex.js";import{n as r}from"./field-m7UYsg_h.js";var i=n(n=>t(r,e(()=>n.field))),a=n(n=>t(r,e(()=>n.field,{inline:!0})));export{i as default,a as inline};

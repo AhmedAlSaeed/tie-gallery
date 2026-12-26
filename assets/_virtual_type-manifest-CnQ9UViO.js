@@ -12150,8 +12150,7 @@ export declare const CONTROL_CLASS = "h-9 w-full min-w-0 rounded-md border borde
 export declare const localeOf: (locale?: string) => string;
 /** The inline label padding used by checkboxes, radios and toggles. {@link docs/vnext/widgets-and-renderers} */
 export declare const HIT_TARGET = "relative after:absolute after:-inset-1";
-`,"file:///node_modules/@tiekit/kit-solid/parts/form-actions.d.ts":`/** @jsxImportSource @solidjs/web */
-import type { JSX } from '@solidjs/web';
+`,"file:///node_modules/@tiekit/kit-solid/parts/form-actions.d.ts":`import type { JSX } from '@solidjs/web';
 import type { FormActionsBaseProps } from '@tiekit/form/adapter';
 /** Props of the kit's form actions: submit labels, save-draft and children slots, and a class. {@link docs/vnext/renderer-kits#the-eighteen-field-types-and-the-three-parts} */
 export interface FormActionsProps extends FormActionsBaseProps {

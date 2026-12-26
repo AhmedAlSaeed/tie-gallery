@@ -182,6 +182,18 @@ const boxAt = (piece: Hung, scale: number, place: Point, size: Size): Box => {
   return { left, right: left + size.width, top, bottom: top + size.height };
 };
 
+export const tipsIn = (rig: Rig, room: Room, scale: number): readonly Box[] => {
+  const [width, height, gap] = room === NARROW ? [134, 25, 34] : [154, 28, 10];
+  return rig.arms
+    .filter(({ angle }) => !isLevel(angle))
+    .map(({ pivot, angle }) => {
+      const start = pivot.x * scale + (angle < 0 ? -width - gap : gap);
+      const left = Math.max(4, Math.min(room.width * scale - width - 4, start));
+      const bottom = pivot.y * scale - 6;
+      return { left, right: left + width, top: bottom - height, bottom };
+    });
+};
+
 const SIDEWAYS = [0, 30, -30, 60, -60, 90, -90] as const;
 
 export function placeBeside(
@@ -197,6 +209,7 @@ export function placeBeside(
   const taken = [
     ...[...rig.arms.map((arm) => arm.piece), rig.last].map((each) => boxOf(each, scale)),
     ...wordsIn(room, scale),
+    ...tipsIn(rig, room, scale),
     ...also,
   ];
   const x = piece.x * scale;
